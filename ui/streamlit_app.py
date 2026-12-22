@@ -10,10 +10,12 @@ Then:               streamlit run ui/streamlit_app.py
 """
 from __future__ import annotations
 
+import os
+
 import httpx
 import streamlit as st
 
-API = st.secrets.get("API_BASE", "http://localhost:8000")
+API = os.environ.get("API_BASE", "http://localhost:8000")
 
 TOKENS = {
     "Customer CUST-1024": "token-customer-1024",
