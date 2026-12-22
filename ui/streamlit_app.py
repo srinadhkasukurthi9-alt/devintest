@@ -116,6 +116,11 @@ with tab_cases:
                 st.success(
                     f"{r['recommended_route']} | priority {r['priority']}"
                 )
+                st.info(
+                    "Case is now **AWAITING_REVIEW**. Switch the sidebar "
+                    "persona to an **Analyst** and open the **Review queue** "
+                    "tab to approve or reject the route."
+                )
                 st.write("**Evidence IDs:**", r["evidence_ids"])
                 with st.expander("Policy citations"):
                     for c in r["policy_citations"]:
@@ -135,6 +140,13 @@ with tab_queue:
     st.subheader("Human review queue")
     st.caption("Analysts only. Approving applies the recommended route; "
                "rejecting returns the case for analysis.")
+    if persona_role == "customer":
+        st.warning(
+            "This is the analyst work queue - the approve/reject controls "
+            "appear here only for **Analyst** personas. Pick one in the "
+            "sidebar to continue."
+        )
+        st.stop()
     queue = api("GET", "/review/queue")
     if queue is not None:
         if not queue:
@@ -149,6 +161,12 @@ with tab_queue:
                     st.write("**Evidence:**", report["evidence_ids"])
                     for line in report["rationale"]:
                         st.write("- " + line)
+                if persona_role != "analyst":
+                    st.info(
+                        "View only - recording a disposition requires an "
+                        "**Analyst** persona."
+                    )
+                    continue
                 with st.form(f"disp_{item['case_id']}"):
                     action = st.radio("Decision", ["approve", "reject"],
                                       horizontal=True)
