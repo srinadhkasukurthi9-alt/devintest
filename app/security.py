@@ -25,12 +25,18 @@ class User:
 
 
 def get_current_user(authorization: str | None = Header(default=None)) -> User:
-    if not authorization or not authorization.startswith("Bearer "):
+    if not authorization:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing bearer token",
         )
-    token = authorization.removeprefix("Bearer ").strip()
+    parts = authorization.split(None, 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing bearer token",
+        )
+    token = parts[1].strip()
     record = config.API_TOKENS.get(token)
     if not record:
         raise HTTPException(

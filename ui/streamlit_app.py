@@ -40,9 +40,19 @@ HEADERS = {"Authorization": f"Bearer {token}"}
 
 
 def api(method: str, path: str, **kw):
-    r = httpx.request(method, f"{API}{path}", headers=HEADERS, timeout=30, **kw)
+    try:
+        r = httpx.request(
+            method, f"{API}{path}", headers=HEADERS, timeout=30, **kw
+        )
+    except httpx.HTTPError as e:
+        st.error(f"API unreachable at {API}: {e}")
+        return None
     if r.status_code >= 400:
-        st.error(f"{r.status_code}: {r.json().get('detail', r.text)}")
+        try:
+            detail = r.json().get("detail", r.text)
+        except ValueError:
+            detail = r.text
+        st.error(f"{r.status_code}: {detail}")
         return None
     return r.json()
 

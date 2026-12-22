@@ -29,7 +29,15 @@ def extract_complaint(submission: ComplaintSubmission) -> IntakeExtraction:
         "reported_location": submission.reported_location,
         "customer_confirmed": submission.customer_confirmed,
     }
-    raw = llm.complete_json(_PROMPT, context)
+    try:
+        raw = llm.complete_json(_PROMPT, context)
+    except Exception:
+        # Provider outage/parse failure: fall back to the deterministic
+        # extractor so intake never blocks case creation.
+        from .llm import HeuristicLLM
+
+        llm = HeuristicLLM()
+        raw = llm.complete_json(_PROMPT, context)
 
     category = raw.get("allegation_category", "unknown")
     try:

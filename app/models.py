@@ -81,10 +81,10 @@ class AuthStatus(str, Enum):
 class ComplaintSubmission(BaseModel):
     """What a customer submits through the banking portal / chatbot."""
 
-    case_id: str
-    customer_id: str
-    transaction_id: str
-    complaint_text: str
+    case_id: str = Field(min_length=1)
+    customer_id: str = Field(min_length=1)
+    transaction_id: str = Field(min_length=1)
+    complaint_text: str = Field(min_length=5)
     allegation_type: AllegationType = AllegationType.unknown
     reported_location: Optional[str] = None
     customer_confirmed: bool = False

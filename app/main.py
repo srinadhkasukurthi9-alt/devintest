@@ -137,6 +137,8 @@ def investigate_case(
     _check_case_access(case, user)
     if case.status == CaseStatus.AWAITING_REVIEW:
         raise HTTPException(409, "Case already awaiting human review")
+    if case.status == CaseStatus.INVESTIGATING:
+        raise HTTPException(409, "Investigation already in progress")
     if case.status == CaseStatus.ROUTED:
         raise HTTPException(409, "Case already routed")
 
@@ -151,7 +153,10 @@ def investigate_case(
     _audit().record(case_id, user.user_id, "investigation.started",
                     {"runtime": name})
 
-    report = rt.investigate(case)
+    try:
+        report = rt.investigate(case)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
     return {
         "case_id": case_id,
         "status": "AWAITING_REVIEW",
@@ -243,7 +248,10 @@ def record_disposition(
         override_route=body.override_route,
     )
     rt = _runtime(case.runtime)
-    updated = rt.resume_after_review(case_id, disposition)
+    try:
+        updated = rt.resume_after_review(case_id, disposition)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
     return updated
 
 

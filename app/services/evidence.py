@@ -51,6 +51,8 @@ class TransactionService:
         within a 24h window - used for duplicate-payment detection."""
         from datetime import datetime
 
+        if txn.status != "settled":
+            return []  # an unsettled disputed txn can't form a confirmed pair
         t0 = datetime.fromisoformat(txn.timestamp)
         matches = []
         for other in self._txns.values():

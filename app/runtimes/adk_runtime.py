@@ -102,7 +102,7 @@ class _StepAgent(BaseAgent):
             )
             case.report = report
             case.status = CaseStatus.AWAITING_REVIEW
-            case.checkpoint_ref = f"adk-session-{case.case_id}"
+            case.checkpoint_ref = ctx.session.id
             self.store.save(case)
             delta["report"] = report.model_dump(mode="json")
             audit.record(aid, RUNTIME_NAME, "report.generated", {
@@ -205,19 +205,25 @@ class AdkRuntime:
             pass
 
     def investigate(self, case: CaseRecord) -> RecommendationReport:
+        # A unique session per run allows re-investigation of a case that was
+        # returned for analysis (create_session rejects duplicate ids).
+        import uuid
+
+        session_id = f"{case.case_id}-{uuid.uuid4().hex[:8]}"
+
         async def go():
             await self._sessions.create_session(
                 app_name=APP_NAME,
                 user_id="investigation-system",
-                session_id=case.case_id,
+                session_id=session_id,
                 state={"case": case.model_dump(mode="json")},
             )
             await self._drain(
-                self._investigate_runner, "investigation-system", case.case_id
+                self._investigate_runner, "investigation-system", session_id
             )
             session = await self._sessions.get_session(
                 app_name=APP_NAME, user_id="investigation-system",
-                session_id=case.case_id,
+                session_id=session_id,
             )
             return RecommendationReport.model_validate(session.state["report"])
 
@@ -226,16 +232,31 @@ class AdkRuntime:
     def resume_after_review(
         self, case_id: str, disposition: AnalystDisposition
     ) -> CaseRecord:
+        case = self.store.get(case_id)
+        if not case:
+            raise RuntimeError(f"Case {case_id} not found")
+        session_id = case.checkpoint_ref or case_id
+
         async def go():
+            session = await self._sessions.get_session(
+                app_name=APP_NAME, user_id="investigation-system",
+                session_id=session_id,
+            )
+            if session is None:
+                raise RuntimeError(
+                    "ADK session not found for this case. Sessions are "
+                    "in-memory and may have been lost on restart; re-run "
+                    "the investigation."
+                )
             await self._drain(
                 self._finalize_runner,
                 user_id="investigation-system",
-                session_id=case_id,
+                session_id=session_id,
                 state_delta={"disposition": disposition.model_dump(mode="json")},
             )
             session = await self._sessions.get_session(
                 app_name=APP_NAME, user_id="investigation-system",
-                session_id=case_id,
+                session_id=session_id,
             )
             return CaseRecord.model_validate(session.state["case"])
 

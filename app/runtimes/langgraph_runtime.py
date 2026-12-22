@@ -205,15 +205,29 @@ class LangGraphRuntime:
 
     def investigate(self, case: CaseRecord) -> RecommendationReport:
         """Run the graph up to the human-review interrupt. Returns the report."""
-        result = self._graph.invoke({"case": case}, self._config(case.case_id))
+        config = self._config(case.case_id)
+        if self._graph.get_state(config).next:
+            raise RuntimeError(
+                "Investigation already paused awaiting human review; "
+                "resume it with an analyst disposition instead."
+            )
+        result = self._graph.invoke({"case": case}, config)
         return result["report"]
 
     def resume_after_review(
         self, case_id: str, disposition: AnalystDisposition
     ) -> CaseRecord:
         """Resume the paused graph with the analyst's disposition."""
+        config = self._config(case_id)
+        snapshot = self._graph.get_state(config)
+        if not snapshot.next:
+            raise RuntimeError(
+                "No pending human-review interrupt for this case. The "
+                "checkpoint may have been lost (checkpoints are in-memory); "
+                "re-run the investigation."
+            )
         result = self._graph.invoke(
             Command(resume=disposition.model_dump(mode="json")),
-            self._config(case_id),
+            config,
         )
         return result["case"]
