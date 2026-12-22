@@ -41,6 +41,21 @@ runtime.investigate(case)                       # → RecommendationReport (paus
 runtime.resume_after_review(case_id, disposition)  # → final CaseRecord
 ```
 
+### LangGraph vs Google ADK — implementation comparison
+
+| Aspect | LangGraph runtime | Google ADK runtime |
+|---|---|---|
+| Orchestration model | `StateGraph` over a typed `InvestigationState` (intake → evidence → risk → policy → report → review → finalize) | `SequentialAgent` coordinator running specialized `BaseAgent` subclasses sharing session state |
+| State / checkpoint | `MemorySaver` checkpointer per `thread_id = case_id`; state inspected via `get_state().next` | `InMemorySessionService`; session id stored on `case.checkpoint_ref` |
+| Human-review gate | Framework-level `interrupt()` inside a graph node; resumed with `Command(resume=disposition)` | Application-level gate: coordinator stops after the reporting agent; a separate `FinalizeAgent` run is triggered by the analyst disposition |
+| Agent granularity | Graph nodes wrap the shared tool functions | Named agents (`intake_agent`…`report_agent`) emit `state_delta` events |
+| Resume on restart | Lost checkpoint → clean 409 "re-run the investigation" | Lost session → clean 409 "re-run the investigation" |
+| Parity | Identical normalized `RecommendationReport` on identical fixtures (see `tests/test_parity.py`) | |
+
+The comparison shows LangGraph gives a *native* pause/resume primitive while
+ADK composes the same semantics from agent runs + session state — the
+application-level gate both implement is what the governance model requires.
+
 ## Layout
 
 ```

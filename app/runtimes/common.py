@@ -16,16 +16,20 @@ from ..genai.intake import extract_complaint
 from ..genai.rag import PolicyRAG
 from ..models import (
     AllegationType,
+    AuthEvidence,
     AuthStatus,
     CaseRecord,
+    DeviceEvidence,
     DeviceStatus,
     EvidenceBundle,
+    HistoryEvidence,
     IntakeExtraction,
     PolicyFindings,
     Priority,
     RecommendationReport,
     ReviewRoute,
     RiskAssessment,
+    TransactionEvidence,
 )
 from ..services import (
     AuthService,
@@ -67,15 +71,55 @@ def run_intake(case: CaseRecord) -> IntakeExtraction:
 # ---------------------------------------------------------------------------
 
 
+def _safe(call, fallback):
+    """Run a read-only tool call; on outage return the fallback evidence
+    object so the investigation degrades to 'missing evidence' instead of
+    crashing. The failure is visible via the fallback's detail field."""
+    try:
+        return call()
+    except Exception as e:
+        if "detail" in fallback.model_fields:
+            fallback.detail = (
+                f"{fallback.detail} [service error: {type(e).__name__}]"
+            ).strip()
+        return fallback
+
+
 def collect_evidence(
     case: CaseRecord, services: InvestigationServices
 ) -> EvidenceBundle:
     sub = case.submission
-    txn_ev = services.transactions.get_transaction(sub.transaction_id)
+    short_txn = sub.transaction_id.removeprefix("TXN-")
+
+    txn_ev = _safe(
+        lambda: services.transactions.get_transaction(sub.transaction_id),
+        TransactionEvidence(found=False, source_id=f"EVD-TXN-{short_txn}"),
+    )
     fingerprint = txn_ev.transaction.device_fingerprint if txn_ev.transaction else None
-    device_ev = services.devices.check_device(sub.customer_id, fingerprint)
-    auth_ev = services.auth.get_auth_evidence(sub.transaction_id)
-    hist_ev = services.history.get_history(sub.customer_id)
+    device_ev = _safe(
+        lambda: services.devices.check_device(sub.customer_id, fingerprint),
+        DeviceEvidence(
+            status=DeviceStatus.unknown,
+            detail="device service unavailable",
+            source_id=f"EVD-DEV-{sub.customer_id}",
+        ),
+    )
+    auth_ev = _safe(
+        lambda: services.auth.get_auth_evidence(sub.transaction_id),
+        AuthEvidence(
+            status=AuthStatus.unavailable,
+            detail="auth service unavailable",
+            source_id=f"EVD-AUTH-{short_txn}",
+        ),
+    )
+    hist_ev = _safe(
+        lambda: services.history.get_history(sub.customer_id),
+        HistoryEvidence(
+            customer_id=sub.customer_id,
+            prior_disputes=[],
+            source_id=f"EVD-HIST-{sub.customer_id}",
+        ),
+    )
     return EvidenceBundle(
         transaction=txn_ev,
         device=device_ev,
@@ -213,7 +257,16 @@ def retrieve_policies(
             terms.append(_POLICY_TERMS[ind])
     terms.append("human review audit trail analyst approval")
     query = " ".join(terms)
-    return services.rag.retrieve(query)
+    try:
+        return services.rag.retrieve(query)
+    except Exception as e:
+        # Policy index outage: abstain explicitly rather than guess or crash.
+        return PolicyFindings(
+            citations=[],
+            abstained=True,
+            abstain_reason=f"Policy retrieval unavailable: {type(e).__name__}: {e}",
+            query=query,
+        )
 
 
 # ---------------------------------------------------------------------------
