@@ -72,7 +72,10 @@ def _get_case_or_404(case_id: str) -> CaseRecord:
 
 
 def _check_case_access(case: CaseRecord, user: User) -> None:
-    if user.role == "customer" and case.customer_id != user.user_id:
+    if user.role == "customer" and user.user_id not in (
+        case.customer_id,
+        case.submitted_by,
+    ):
         raise HTTPException(status_code=403, detail="Not your case")
 
 
@@ -96,8 +99,9 @@ def create_case(
     submission: ComplaintSubmission,
     user: User = Depends(require_role("customer", "analyst", "admin")),
 ):
-    if user.role == "customer" and submission.customer_id != user.user_id:
-        raise HTTPException(403, "Customers may only submit cases for themselves")
+    # Any authenticated user may file a complaint for any customer (e.g. a
+    # customer filing for a family member, or staff assisting a caller).
+    # The filer's identity is kept on the case and in the audit trail.
     store, audit = _store(), _audit()
 
     if store.get(submission.case_id):
@@ -108,12 +112,14 @@ def create_case(
         customer_id=submission.customer_id,
         transaction_id=submission.transaction_id,
         submission=submission,
+        submitted_by=user.user_id,
     )
     store.create(case)
     audit.record(case.case_id, user.user_id, "case.created", {
         "customer_id": case.customer_id,
         "transaction_id": case.transaction_id,
         "allegation_type": submission.allegation_type.value,
+        "submitted_by": user.user_id,
     })
 
     # GenAI intake extraction into the constrained schema.
@@ -176,7 +182,10 @@ def list_cases(
 ):
     cases = _store().list(status=status_filter)
     if user.role == "customer":
-        cases = [c for c in cases if c.customer_id == user.user_id]
+        cases = [
+            c for c in cases
+            if user.user_id in (c.customer_id, c.submitted_by)
+        ]
     return cases
 
 

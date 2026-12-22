@@ -12,6 +12,7 @@ from app.store import CaseStore
 
 CUSTOMER = {"Authorization": "Bearer token-customer-1024"}
 CUSTOMER_2048 = {"Authorization": "Bearer token-customer-2048"}
+CUSTOMER_4096 = {"Authorization": "Bearer token-customer-4096"}
 ANALYST = {"Authorization": "Bearer token-analyst-1"}
 ADMIN = {"Authorization": "Bearer token-admin"}
 

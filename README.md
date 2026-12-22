@@ -98,7 +98,12 @@ curl localhost:8000/audit/verify            -H "Authorization: Bearer token-admi
 ```
 
 Demo tokens (`app/config.py`): `token-customer-1024`, `token-customer-2048`,
-`token-analyst-1`, `token-analyst-2`, `token-admin`.
+`token-customer-4096`, `token-analyst-1`, `token-analyst-2`, `token-admin`.
+
+Any authenticated user may file a complaint for any customer ID; the filer's
+identity is stored as `submitted_by` on the case and in the `case.created`
+audit event. Customers can view cases they own *or* filed; all other access
+rules are unchanged.
 
 ## Governance & guardrails
 

@@ -34,6 +34,7 @@ HIGH_AMOUNT_THRESHOLD = float(os.environ.get("FRAUD_HIGH_AMOUNT", "25000"))
 API_TOKENS = {
     "token-customer-1024": {"user_id": "CUST-1024", "role": "customer"},
     "token-customer-2048": {"user_id": "CUST-2048", "role": "customer"},
+    "token-customer-4096": {"user_id": "CUST-4096", "role": "customer"},
     "token-analyst-1": {"user_id": "ANALYST-1", "role": "analyst"},
     "token-analyst-2": {"user_id": "ANALYST-2", "role": "analyst"},
     "token-admin": {"user_id": "ADMIN", "role": "admin"},

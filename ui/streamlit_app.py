@@ -67,15 +67,12 @@ with tab_submit:
     with st.form("complaint"):
         c1, c2, c3 = st.columns(3)
         case_id = c1.text_input("Case ID", "BFS-FRD-1001")
-        if persona_role == "customer":
-            # Customers may only file for themselves - bind the field to the
-            # signed-in identity so it can never disagree with the token.
-            customer_id = c2.text_input(
-                "Customer ID", persona_user_id, disabled=True,
-                help="Set automatically from the signed-in customer",
-            )
-        else:
-            customer_id = c2.text_input("Customer ID", "CUST-1024")
+        customer_id = c2.text_input(
+            "Customer ID",
+            persona_user_id if persona_role == "customer" else "CUST-1024",
+            help="Complaints may be filed for any customer; your identity is "
+                 "recorded as the submitter",
+        )
         txn_id = c3.text_input("Transaction ID", "TXN-98765")
         allegation = st.selectbox(
             "Allegation type",

@@ -1,5 +1,8 @@
 """End-to-end API lifecycle: intake -> investigate -> review -> disposition."""
-from tests.conftest import ADMIN, ANALYST, CUSTOMER, CUSTOMER_2048, submit_and_investigate
+from tests.conftest import (
+    ADMIN, ANALYST, CUSTOMER, CUSTOMER_2048, CUSTOMER_4096,
+    submit_and_investigate,
+)
 
 
 def test_full_lifecycle_langgraph(client, reference_submission):
@@ -83,15 +86,25 @@ def test_auth_and_authorization(client, reference_submission):
         json={"action": "approve", "rationale": "not permitted"},
         headers=CUSTOMER,
     ).status_code == 403
-    # customers cannot submit cases for other customers
-    assert client.post(
-        "/cases",
-        json={**reference_submission, "customer_id": "CUST-2048"},
-        headers=CUSTOMER,
-    ).status_code == 403
-    # customer cannot view another customer's case
-    client.post("/cases", json=reference_submission, headers=CUSTOMER)
+    # customers may file for any customer id; the filer is recorded
+    body = {**reference_submission, "customer_id": "CUST-4096"}
+    assert client.post("/cases", json=body, headers=CUSTOMER).status_code == 201
+    # owner (CUST-4096) and submitter (CUST-1024) can view; unrelated
+    # customer (CUST-2048) still gets 403
+    assert client.get("/cases/BFS-FRD-1001", headers=CUSTOMER_4096).status_code == 200
+    assert client.get("/cases/BFS-FRD-1001", headers=CUSTOMER).status_code == 200
     assert client.get("/cases/BFS-FRD-1001", headers=CUSTOMER_2048).status_code == 403
+
+
+def test_submitter_can_track_case_filed_for_another(client, reference_submission):
+    """Cases a customer filed for someone else appear in their case list."""
+    body = {**reference_submission, "customer_id": "CUST-4096"}
+    assert client.post("/cases", json=body, headers=CUSTOMER).status_code == 201
+    listed = client.get("/cases", headers=CUSTOMER).json()
+    assert [c["case_id"] for c in listed] == ["BFS-FRD-1001"]
+    # and it does not appear in an unrelated customer's list
+    listed = client.get("/cases", headers=CUSTOMER_2048).json()
+    assert listed == []
 
 
 def test_policy_search_abstains_on_irrelevant_query(client):

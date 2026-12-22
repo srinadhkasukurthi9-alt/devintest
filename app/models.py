@@ -237,6 +237,7 @@ class CaseRecord(BaseModel):
     customer_id: str
     transaction_id: str
     submission: ComplaintSubmission
+    submitted_by: Optional[str] = None  # authenticated user who filed the case
     status: CaseStatus = CaseStatus.INTAKE
     runtime: Optional[str] = None
     intake: Optional[IntakeExtraction] = None
