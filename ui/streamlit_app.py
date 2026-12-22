@@ -17,12 +17,12 @@ import streamlit as st
 
 API = os.environ.get("API_BASE", "http://localhost:8000")
 
-TOKENS = {
-    "Customer CUST-1024": "token-customer-1024",
-    "Customer CUST-2048": "token-customer-2048",
-    "Analyst ANALYST-1": "token-analyst-1",
-    "Analyst ANALYST-2": "token-analyst-2",
-    "Admin": "token-admin",
+PERSONAS = {
+    "Customer CUST-1024": ("token-customer-1024", "CUST-1024", "customer"),
+    "Customer CUST-2048": ("token-customer-2048", "CUST-2048", "customer"),
+    "Analyst ANALYST-1": ("token-analyst-1", "ANALYST-1", "analyst"),
+    "Analyst ANALYST-2": ("token-analyst-2", "ANALYST-2", "analyst"),
+    "Admin": ("token-admin", "ADMIN", "admin"),
 }
 
 st.set_page_config(page_title="FinTrust Dispute Investigation", layout="wide")
@@ -32,8 +32,9 @@ st.caption("All records are fictional training data. The AI recommends; "
 
 with st.sidebar:
     st.header("Sign in (demo)")
-    persona = st.selectbox("Persona", list(TOKENS))
-    token = TOKENS[persona]
+    persona = st.selectbox("Persona", list(PERSONAS))
+    token, persona_user_id, persona_role = PERSONAS[persona]
+    st.caption(f"Signed in as `{persona_user_id}` ({persona_role})")
     runtime = st.radio("Investigation runtime", ["langgraph", "adk"])
 HEADERS = {"Authorization": f"Bearer {token}"}
 
@@ -56,7 +57,15 @@ with tab_submit:
     with st.form("complaint"):
         c1, c2, c3 = st.columns(3)
         case_id = c1.text_input("Case ID", "BFS-FRD-1001")
-        customer_id = c2.text_input("Customer ID", "CUST-1024")
+        if persona_role == "customer":
+            # Customers may only file for themselves - bind the field to the
+            # signed-in identity so it can never disagree with the token.
+            customer_id = c2.text_input(
+                "Customer ID", persona_user_id, disabled=True,
+                help="Set automatically from the signed-in customer",
+            )
+        else:
+            customer_id = c2.text_input("Customer ID", "CUST-1024")
         txn_id = c3.text_input("Transaction ID", "TXN-98765")
         allegation = st.selectbox(
             "Allegation type",
