@@ -1,0 +1,47 @@
+{
+  "CUST-1024": {
+    "prior_disputes": [],
+    "verified_confirmations": [
+      {
+        "ts": "2026-12-19T09:05:00+05:30",
+        "type": "location_confirmation",
+        "detail": "Customer confirmed presence in Bengaluru on 2026-12-18 via IVR verification"
+      }
+    ]
+  },
+  "CUST-2048": {
+    "prior_disputes": [
+      {
+        "case_id": "BFS-FRD-0907",
+        "transaction_id": "TXN-44012",
+        "allegation_type": "duplicate",
+        "outcome": "resolved_customer_favor",
+        "filed_at": "2026-06-02T00:00:00+05:30"
+      }
+    ],
+    "verified_confirmations": []
+  },
+  "CUST-3072": {
+    "prior_disputes": [],
+    "verified_confirmations": []
+  },
+  "CUST-4096": {
+    "prior_disputes": [
+      {
+        "case_id": "BFS-FRD-0950",
+        "transaction_id": "TXN-70120",
+        "allegation_type": "unauthorized",
+        "outcome": "resolved_bank_favor",
+        "filed_at": "2026-09-14T00:00:00+05:30"
+      },
+      {
+        "case_id": "BFS-FRD-0988",
+        "transaction_id": "TXN-75090",
+        "allegation_type": "suspicious_payment",
+        "outcome": "withdrawn_by_customer",
+        "filed_at": "2026-11-03T00:00:00+05:30"
+      }
+    ],
+    "verified_confirmations": []
+  }
+}

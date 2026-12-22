@@ -1,0 +1,40 @@
+{
+  "CUST-1024": [
+    {
+      "fingerprint": "fp-cust1024-phone",
+      "label": "Customer's registered Android phone",
+      "first_seen": "2024-03-11T10:00:00+05:30",
+      "last_seen": "2026-12-17T08:30:00+05:30"
+    },
+    {
+      "fingerprint": "fp-cust1024-laptop",
+      "label": "Customer's registered laptop",
+      "first_seen": "2024-06-02T12:00:00+05:30",
+      "last_seen": "2026-12-14T19:45:00+05:30"
+    }
+  ],
+  "CUST-2048": [
+    {
+      "fingerprint": "fp-cust2048-phone",
+      "label": "Customer's registered phone",
+      "first_seen": "2023-01-20T09:00:00+05:30",
+      "last_seen": "2026-12-15T09:12:47+05:30"
+    }
+  ],
+  "CUST-3072": [
+    {
+      "fingerprint": "fp-cust3072-phone",
+      "label": "Customer's registered phone",
+      "first_seen": "2025-02-14T11:00:00+05:30",
+      "last_seen": "2026-12-10T18:05:00+05:30"
+    }
+  ],
+  "CUST-4096": [
+    {
+      "fingerprint": "fp-cust4096-tablet",
+      "label": "Customer's registered tablet",
+      "first_seen": "2024-11-01T08:00:00+05:30",
+      "last_seen": "2026-12-01T10:00:00+05:30"
+    }
+  ]
+}

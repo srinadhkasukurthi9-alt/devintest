@@ -1,0 +1,62 @@
+[
+  {
+    "transaction_id": "TXN-98765",
+    "customer_id": "CUST-1024",
+    "amount": 45000.0,
+    "currency": "INR",
+    "channel": "online_card",
+    "merchant": "QuickCart Electronics",
+    "location": "Mumbai",
+    "timestamp": "2026-12-18T21:42:11+05:30",
+    "status": "settled",
+    "device_fingerprint": "fp-zeta-9x-unk"
+  },
+  {
+    "transaction_id": "TXN-55501",
+    "customer_id": "CUST-2048",
+    "amount": 1250.0,
+    "currency": "INR",
+    "channel": "pos_card",
+    "merchant": "CityFuel Station",
+    "location": "Pune",
+    "timestamp": "2026-12-15T09:12:03+05:30",
+    "status": "settled",
+    "device_fingerprint": "fp-cust2048-phone"
+  },
+  {
+    "transaction_id": "TXN-55502",
+    "customer_id": "CUST-2048",
+    "amount": 1250.0,
+    "currency": "INR",
+    "channel": "pos_card",
+    "merchant": "CityFuel Station",
+    "location": "Pune",
+    "timestamp": "2026-12-15T09:12:47+05:30",
+    "status": "settled",
+    "device_fingerprint": "fp-cust2048-phone"
+  },
+  {
+    "transaction_id": "TXN-77700",
+    "customer_id": "CUST-3072",
+    "amount": 2000.0,
+    "currency": "INR",
+    "channel": "upi_transfer",
+    "merchant": "Ravi Stores (beneficiary)",
+    "location": "Chennai",
+    "timestamp": "2026-12-10T18:05:00+05:30",
+    "status": "settled",
+    "device_fingerprint": "fp-cust3072-phone"
+  },
+  {
+    "transaction_id": "TXN-88811",
+    "customer_id": "CUST-4096",
+    "amount": 82000.0,
+    "currency": "INR",
+    "channel": "online_card",
+    "merchant": "TravelDesk International",
+    "location": "Dubai",
+    "timestamp": "2026-12-19T02:15:44+05:30",
+    "status": "settled",
+    "device_fingerprint": "fp-delta-3q-unk"
+  }
+]

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+app/data/state/
+.pytest_cache/
+.streamlit/

@@ -1,0 +1,94 @@
+[
+  {
+    "doc_id": "POL-DISP-001",
+    "title": "Card Dispute Handling Policy",
+    "version": "2.3",
+    "effective_date": "2026-01-15",
+    "chunks": [
+      {
+        "chunk_id": "POL-DISP-001-S1-C1",
+        "section": "1. Scope",
+        "text": "This policy governs the handling of customer-disputed card transactions, including unauthorized use claims, duplicate charges, and suspicious card payments across POS, online, and card-not-present channels. All dispute outcomes require documented evidence and authorized analyst approval."
+      },
+      {
+        "chunk_id": "POL-DISP-001-S2-C1",
+        "section": "2. Unauthorized Transactions",
+        "text": "A card transaction alleged as unauthorized must be evaluated against device recognition, authentication evidence, and geographic consistency between customer-reported location and transaction location. Two or more independent risk indicators require escalation to full fraud review."
+      },
+      {
+        "chunk_id": "POL-DISP-001-S3-C1",
+        "section": "3. Provisional Review Timelines",
+        "text": "FinTrust completes a provisional review within 10 business days of complaint intake. If evidence is incomplete, the analyst may request additional customer verification before the provisional review deadline."
+      },
+      {
+        "chunk_id": "POL-DISP-001-S4-C1",
+        "section": "4. High-Value Disputes",
+        "text": "Disputed transactions of INR 25,000 or above are treated as high-value and receive elevated review priority. High-value disputes with an unrecognized device or failed authentication must be prioritized as P1."
+      }
+    ]
+  },
+  {
+    "doc_id": "POL-AUTH-002",
+    "title": "Authentication and Device Evidence Policy",
+    "version": "1.4",
+    "effective_date": "2026-03-01",
+    "chunks": [
+      {
+        "chunk_id": "POL-AUTH-002-S1-C1",
+        "section": "1. Device Recognition",
+        "text": "A device is recognized when its fingerprint matches a device previously registered to the customer account. Transactions originating from unrecognized devices are recorded as a risk indicator, pending corroborating evidence."
+      },
+      {
+        "chunk_id": "POL-AUTH-002-S2-C1",
+        "section": "2. Authentication Evidence",
+        "text": "Authentication evidence includes OTP/3-D Secure challenge results, EMV chip and PIN verification, and UPI PIN verification. Pending authentication evidence is treated as missing evidence and must not be used to support or refute an allegation until confirmed."
+      },
+      {
+        "chunk_id": "POL-AUTH-002-S3-C1",
+        "section": "3. Failed Authentication",
+        "text": "Where primary authentication failed and a weaker fallback method was used, the transaction carries a strong risk indicator and the case must be escalated for full fraud review."
+      }
+    ]
+  },
+  {
+    "doc_id": "POL-DUP-003",
+    "title": "Duplicate Payment Resolution Policy",
+    "version": "1.1",
+    "effective_date": "2025-11-20",
+    "chunks": [
+      {
+        "chunk_id": "POL-DUP-003-S1-C1",
+        "section": "1. Duplicate Detection",
+        "text": "A duplicate payment is indicated when two settled transactions share the same customer, merchant, amount, currency, and channel within a short time window. Confirmed duplicate pairs are routed to dispute operations for chargeback evaluation."
+      },
+      {
+        "chunk_id": "POL-DUP-003-S2-C1",
+        "section": "2. Evidence Requirements",
+        "text": "Duplicate claims without a matching second transaction require customer verification: the analyst must request receipts or merchant confirmation before any resolution step."
+      }
+    ]
+  },
+  {
+    "doc_id": "POL-REV-004",
+    "title": "Human Review and Escalation Governance",
+    "version": "3.0",
+    "effective_date": "2026-06-01",
+    "chunks": [
+      {
+        "chunk_id": "POL-REV-004-S1-C1",
+        "section": "1. Human Decision Authority",
+        "text": "AI-generated recommendations are advisory only. An authorized fraud analyst must approve or reject every recommended review route with a recorded rationale. The system must never issue refunds, freeze accounts, or render final fraud determinations automatically."
+      },
+      {
+        "chunk_id": "POL-REV-004-S2-C1",
+        "section": "2. Audit Requirements",
+        "text": "Every investigation must produce an immutable audit trail covering evidence sources consulted, policy citations applied, the recommendation generated, and the analyst disposition. Audit events must be traceable to the analyst identity and timestamp."
+      },
+      {
+        "chunk_id": "POL-REV-004-S3-C1",
+        "section": "3. Abstention",
+        "text": "When evidence or policy coverage is insufficient, the system must explicitly abstain and route the case for manual review rather than infer an unsupported conclusion."
+      }
+    ]
+  }
+]

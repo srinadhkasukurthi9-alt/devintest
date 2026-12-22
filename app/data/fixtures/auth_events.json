@@ -1,0 +1,62 @@
+{
+  "TXN-98765": {
+    "status": "pending",
+    "method": "otp_3ds",
+    "events": [
+      {
+        "ts": "2026-12-18T21:41:55+05:30",
+        "type": "challenge_issued",
+        "detail": "3-D Secure OTP challenge issued; confirmation record not yet received"
+      }
+    ],
+    "detail": "Authentication evidence not yet confirmed"
+  },
+  "TXN-55501": {
+    "status": "confirmed",
+    "method": "chip_pin",
+    "events": [
+      {
+        "ts": "2026-12-15T09:12:03+05:30",
+        "type": "pin_verified",
+        "detail": "EMV chip + PIN verified at terminal"
+      }
+    ],
+    "detail": "Card-present PIN verification succeeded"
+  },
+  "TXN-55502": {
+    "status": "confirmed",
+    "method": "chip_pin",
+    "events": [
+      {
+        "ts": "2026-12-15T09:12:47+05:30",
+        "type": "pin_verified",
+        "detail": "EMV chip + PIN verified at terminal"
+      }
+    ],
+    "detail": "Card-present PIN verification succeeded"
+  },
+  "TXN-77700": {
+    "status": "confirmed",
+    "method": "upi_pin",
+    "events": [
+      {
+        "ts": "2026-12-10T18:04:58+05:30",
+        "type": "upi_pin_verified",
+        "detail": "UPI PIN entered on registered device"
+      }
+    ],
+    "detail": "UPI PIN verified on registered device"
+  },
+  "TXN-88811": {
+    "status": "failed",
+    "method": "otp_3ds",
+    "events": [
+      {
+        "ts": "2026-12-19T02:14:50+05:30",
+        "type": "otp_attempts_exhausted",
+        "detail": "OTP attempts exhausted; fallback static password used"
+      }
+    ],
+    "detail": "Primary authentication failed; weak fallback used"
+  }
+}

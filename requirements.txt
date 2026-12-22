@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pydantic
+httpx
+langgraph
+google-adk
+streamlit
+pytest
